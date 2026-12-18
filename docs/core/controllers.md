@@ -54,7 +54,7 @@ Strux provides **two types** of controllers for two different jobs:
 | **API Controller** | `Strux\Component\Http\Controller\Api\Controller` | JSON APIs, mobile apps, SPA backends | `$this->json(...)`, `$this->Ok(...)`, `$this->NotFound(...)` |
 
 > [!INFO]
-> API Controller extends Web Controller, so an API controller can use all web controller features too. But the reverse is not true — a web controller cannot use API-specific methods like `$this->Ok()`.
+> API Controller extends Web Controller, so an API controller can use all web controller features too. A web controller does not have API-specific methods like `$this->Ok()`, but the global helper `Ok(...)` can be called from any controller or service because it is loaded by Composer.
 
 ### Web Controller Example
 
@@ -225,8 +225,10 @@ Extends `BaseController` and adds:
 
 Extends `Web\Controller` and adds:
 
-- **API response helpers**: `Ok()`, `Created()`, `NoContent()`, `BadRequest()`, `Unauthorized()`, `Forbidden()`, `NotFound()`, `UnprocessableEntity()`
-- Returns `ApiResponse` objects that wrap data in a JSON envelope
+- **API response helpers for all 61 standard statuses**: `Ok()`, `Created()`, `Accepted()`, `NoContent()`, `BadRequest()`, `NotFound()`, `UnprocessableEntity()`, `TooManyRequests()`, `InternalServerError()`, and more
+- Global versions of every helper: `Ok(...)`, `NotFound(...)`, `InternalServerError(...)`, etc.
+- Returns `ApiResponse` objects that wrap data in a consistent JSON envelope
+- See [API Response Helpers](./api-responses.md) for the full reference
 
 > [!TIP]
 > You rarely need to use `BaseController` directly. Use `Web\Controller` for websites and `Api\Controller` for APIs. They already include everything you need.
@@ -645,7 +647,7 @@ return $this->toRoute('users.show', ['id' => $user->id], [
 
 ### API Response Helpers
 
-API controllers have dedicated response methods:
+API controllers have dedicated response methods for **all 61 standard HTTP status codes**:
 
 ```php
 // 200 OK
@@ -655,11 +657,16 @@ return $this->Ok($data, 'Custom message');  // { "success": true, "data": ..., "
 // 201 Created
 return $this->Created($data);              // { "success": true, "data": ..., "message": "Resource created successfully" }
 
+// 202 Accepted
+return $this->Accepted($job, 'Job queued.');
+
 // 204 No Content
-return $this->NoContent();                 // Empty response with 204 status
+return $this->NoContent();                 // 204 response with no streamed body
 
 // 400 Bad Request
-return $this->BadRequest('Invalid input'); // { "success": false, "message": "Invalid input", "errors": ... }
+return $this->BadRequest('Invalid input', [
+    'email' => ['The email field is required.'],
+]);
 
 // 401 Unauthorized
 return $this->Unauthorized('Login required');
@@ -670,9 +677,41 @@ return $this->Forbidden('Access denied');
 // 404 Not Found
 return $this->NotFound('Resource not found');
 
+// 409 Conflict
+return $this->Conflict('That email is already in use.');
+
 // 422 Unprocessable Entity (validation errors)
 return $this->UnprocessableEntity($errors);
+
+// 429 Too Many Requests
+return $this->TooManyRequests('Please retry later.');
+
+// 500 Internal Server Error
+return $this->InternalServerError('Something went wrong.');
 ```
+
+The exact same helpers are available as **global functions**:
+
+```php
+return Ok($data);
+return Created($data);
+return NoContent();
+return BadRequest('Invalid input', $errors);
+return Unauthorized('Login required');
+return Forbidden('Access denied');
+return NotFound('Resource not found');
+return UnprocessableEntity($errors);
+return TooManyRequests('Please retry later.');
+return InternalServerError('Something went wrong.');
+```
+
+:::note
+The global helper for `100 Continue` is `ContinueResponse()`. PHP allows a controller method named `Continue()`, but it does not allow a global function named `Continue()`.
+:::
+
+:::warning
+`InternalServer()` was renamed to `InternalServerError()`. There is no `InternalServer()` alias.
+:::
 
 Each API response returns a JSON envelope:
 
@@ -680,13 +719,26 @@ Each API response returns a JSON envelope:
 {
     "success": true,
     "message": "Artwork created successfully.",
-    "data": { "id": 1, "title": "Starry Night" },
-    "errors": null
+    "data": { "id": 1, "title": "Starry Night" }
+}
+```
+
+When errors are supplied, an `errors` field is added:
+
+```json
+{
+    "success": false,
+    "message": "The given data was invalid.",
+    "errors": {
+        "title": ["The title field is required."]
+    }
 }
 ```
 
 > [!TIP]
-> The API response envelope makes it easy for mobile apps and frontend frameworks to parse responses consistently. Every response has the same structure — only the content changes.
+> The API response envelope makes it easy for mobile apps and frontend frameworks to parse responses consistently. The `success` field is derived from the status code, `message` is always present, and `data`/`errors` appear only when supplied.
+
+For the complete list of constants, methods, helpers, signatures, and default messages, see [API Response Helpers](./api-responses.md).
 
 ### Raw Response
 

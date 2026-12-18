@@ -17,6 +17,7 @@ It provides a fluent and expressive API for:
 - Returning JSON
 - Performing redirects
 - Controlling caching behavior
+- Returning standardized JSON API envelopes through `ApiResponse`
 - Converting to PSR-7 responses
 
 Strux responses are framework-level abstractions that are later converted into **PSR-7 compliant responses** before being emitted to the browser.
@@ -33,7 +34,7 @@ Controllers should always return a `Response` instance (or data that Strux can c
 
 ```php
 return new Response('Hello World');
-````
+```
 
 By default:
 
@@ -50,11 +51,92 @@ return (new Response('Created'))
     ->setStatusCode(201);
 ```
 
-Valid HTTP status codes range from:
+Use the named constants from `Strux\Component\Http\Response` instead of magic numbers:
 
+```php
+use Strux\Component\Http\Response;
+
+return (new Response('Created'))
+    ->setStatusCode(Response::HTTP_CREATED);
 ```
-100–599
-```
+
+### Valid status code ranges
+
+- `Strux\Component\Http\Response::setStatusCode()` accepts codes from `100` through `598`.
+- `Strux\Component\Http\Psr7\ResponseTrait::withStatus()` accepts codes from `100` through `599`.
+- The standard registered HTTP codes used by Strux are `100` through `511`.
+
+:::tip
+Prefer `Response::HTTP_*` constants. They are self-documenting, prevent typos, and work with both the framework response builder and `ApiResponse`.
+:::
+
+### Complete HTTP status constants
+
+| Code | Reason phrase | Constant |
+| ---: | --- | --- |
+| 100 | Continue | `Response::HTTP_CONTINUE` |
+| 101 | Switching Protocols | `Response::HTTP_SWITCHING_PROTOCOLS` |
+| 102 | Processing | `Response::HTTP_PROCESSING` |
+| 200 | OK | `Response::HTTP_OK` |
+| 201 | Created | `Response::HTTP_CREATED` |
+| 202 | Accepted | `Response::HTTP_ACCEPTED` |
+| 203 | Non-Authoritative Information | `Response::HTTP_NON_AUTHORITATIVE_INFORMATION` |
+| 204 | No Content | `Response::HTTP_NO_CONTENT` |
+| 205 | Reset Content | `Response::HTTP_RESET_CONTENT` |
+| 206 | Partial Content | `Response::HTTP_PARTIAL_CONTENT` |
+| 207 | Multi-Status | `Response::HTTP_MULTI_STATUS` |
+| 208 | Already Reported | `Response::HTTP_ALREADY_REPORTED` |
+| 226 | IM Used | `Response::HTTP_IM_USED` |
+| 300 | Multiple Choices | `Response::HTTP_MULTIPLE_CHOICES` |
+| 301 | Moved Permanently | `Response::HTTP_MOVED_PERMANENTLY` |
+| 302 | Found | `Response::HTTP_FOUND` |
+| 303 | See Other | `Response::HTTP_SEE_OTHER` |
+| 304 | Not Modified | `Response::HTTP_NOT_MODIFIED` |
+| 305 | Use Proxy | `Response::HTTP_USE_PROXY` |
+| 307 | Temporary Redirect | `Response::HTTP_TEMPORARY_REDIRECT` |
+| 308 | Permanent Redirect | `Response::HTTP_PERMANENT_REDIRECT` |
+| 400 | Bad Request | `Response::HTTP_BAD_REQUEST` |
+| 401 | Unauthorized | `Response::HTTP_UNAUTHORIZED` |
+| 402 | Payment Required | `Response::HTTP_PAYMENT_REQUIRED` |
+| 403 | Forbidden | `Response::HTTP_FORBIDDEN` |
+| 404 | Not Found | `Response::HTTP_NOT_FOUND` |
+| 405 | Method Not Allowed | `Response::HTTP_METHOD_NOT_ALLOWED` |
+| 406 | Not Acceptable | `Response::HTTP_NOT_ACCEPTABLE` |
+| 407 | Proxy Authentication Required | `Response::HTTP_PROXY_AUTHENTICATION_REQUIRED` |
+| 408 | Request Timeout | `Response::HTTP_REQUEST_TIMEOUT` |
+| 409 | Conflict | `Response::HTTP_CONFLICT` |
+| 410 | Gone | `Response::HTTP_GONE` |
+| 411 | Length Required | `Response::HTTP_LENGTH_REQUIRED` |
+| 412 | Precondition Failed | `Response::HTTP_PRECONDITION_FAILED` |
+| 413 | Payload Too Large | `Response::HTTP_PAYLOAD_TOO_LARGE` |
+| 414 | URI Too Long | `Response::HTTP_URI_TOO_LONG` |
+| 415 | Unsupported Media Type | `Response::HTTP_UNSUPPORTED_MEDIA_TYPE` |
+| 416 | Range Not Satisfiable | `Response::HTTP_RANGE_NOT_SATISFIABLE` |
+| 417 | Expectation Failed | `Response::HTTP_EXPECTATION_FAILED` |
+| 418 | I'm a teapot | `Response::HTTP_I_AM_A_TEAPOT` |
+| 421 | Misdirected Request | `Response::HTTP_MISDIRECTED_REQUEST` |
+| 422 | Unprocessable Entity | `Response::HTTP_UNPROCESSABLE_ENTITY` |
+| 423 | Locked | `Response::HTTP_LOCKED` |
+| 424 | Failed Dependency | `Response::HTTP_FAILED_DEPENDENCY` |
+| 425 | Too Early | `Response::HTTP_TOO_EARLY` |
+| 426 | Upgrade Required | `Response::HTTP_UPGRADE_REQUIRED` |
+| 428 | Precondition Required | `Response::HTTP_PRECONDITION_REQUIRED` |
+| 429 | Too Many Requests | `Response::HTTP_TOO_MANY_REQUESTS` |
+| 431 | Request Header Fields Too Large | `Response::HTTP_REQUEST_HEADER_FIELDS_TOO_LARGE` |
+| 451 | Unavailable For Legal Reasons | `Response::HTTP_UNAVAILABLE_FOR_LEGAL_REASONS` |
+| 500 | Internal Server Error | `Response::HTTP_INTERNAL_SERVER_ERROR` |
+| 501 | Not Implemented | `Response::HTTP_NOT_IMPLEMENTED` |
+| 502 | Bad Gateway | `Response::HTTP_BAD_GATEWAY` |
+| 503 | Service Unavailable | `Response::HTTP_SERVICE_UNAVAILABLE` |
+| 504 | Gateway Timeout | `Response::HTTP_GATEWAY_TIMEOUT` |
+| 505 | HTTP Version Not Supported | `Response::HTTP_VERSION_NOT_SUPPORTED` |
+| 506 | Variant Also Negotiates | `Response::HTTP_VARIANT_ALSO_NEGOTIATES` |
+| 507 | Insufficient Storage | `Response::HTTP_INSUFFICIENT_STORAGE` |
+| 508 | Loop Detected | `Response::HTTP_LOOP_DETECTED` |
+| 510 | Not Extended | `Response::HTTP_NOT_EXTENDED` |
+| 511 | Network Authentication Required | `Response::HTTP_NETWORK_AUTHENTICATION_REQUIRED` |
+
+For API-specific helpers that map every constant to a controller method and global function, see [API Response Helpers](./api-responses.md).
 
 ---
 
@@ -201,6 +283,7 @@ Supported options:
 | `last_modified` | DateTime or string       |
 | `max_age`       | Cache lifetime (seconds) |
 | `s_maxage`      | Shared cache lifetime    |
+| `web`           | Adds the `web` directive |
 | `private`       | Marks response private   |
 
 ---
@@ -332,9 +415,19 @@ return (new Response())
 ## Validation Failure
 
 ```php
+use Strux\Component\Http\Response;
+
 return (new Response())
-    ->json(['errors' => $errors], 422);
+    ->json(['errors' => $errors], Response::HTTP_UNPROCESSABLE_ENTITY);
 ```
+
+For API controllers, prefer the semantic helper instead:
+
+```php
+return UnprocessableEntity($errors);
+```
+
+See [API Response Helpers](./api-responses.md) for the complete helper reference.
 
 ---
 
@@ -393,11 +486,12 @@ For advanced behavior, always use `Response`.
 
 The Response object provides:
 
-* Status control
+* Status control, including all standard `Response::HTTP_*` constants
 * Header management
 * JSON handling
 * Redirects
 * Cache configuration
 * PSR-7 interoperability
+* A foundation for `ApiResponse` and the global API helper functions
 
 It is the final stage of the HTTP lifecycle and ensures your application communicates clearly, correctly, and securely with clients.

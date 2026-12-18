@@ -338,14 +338,20 @@ return new Response('Hello World');
 ## Status Codes
 
 ```php
-$response->setStatusCode(404);
+use Strux\Component\Http\Response;
+
+$response->setStatusCode(Response::HTTP_NOT_FOUND);
 ```
 
-Valid range:
+Valid range for the framework `Response` builder:
 
 ```
 100 – 598
 ```
+
+The PSR-7 `ResponseTrait::withStatus()` layer accepts `100 – 599`. Standard Strux status constants cover all registered codes from `100` through `511`.
+
+For API responses, use the semantic helpers such as `NotFound()` and `Ok()` instead of setting status codes manually. See [API Response Helpers](./api-responses.md).
 
 Invalid codes throw `InvalidArgumentException`.
 

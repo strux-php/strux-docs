@@ -33,7 +33,7 @@ export default function Support() {
                                 </ul>
                             </div>
                             <div className="text--center margin-top--xl">
-                                <Link className="button button--primary button--lg" href="https://github.com/sponsors/jbstrap">
+                                <Link className="button button--primary button--lg" href="https://github.com/sponsors/strux-php">
                                     Become a Sponsor via GitHub
                                 </Link>
                             </div>

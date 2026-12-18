@@ -35,6 +35,7 @@ const sidebars = {
                 { type: 'doc', id: 'core/lifecycle', label: 'Request Life Cycle' },
                 { type: 'doc', id: 'core/request', label: 'Request' },
                 { type: 'doc', id: 'core/response', label: 'Response' },
+                { type: 'doc', id: 'core/api-responses', label: 'API Response Helpers' },
                 { type: 'doc', id: 'core/headers', label: 'Headers' },
                 { type: 'doc', id: 'core/cors', label: 'CORS' },
             ],

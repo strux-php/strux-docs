@@ -90,7 +90,7 @@ function HeroSection() {
                             </Link>
                             <Link
                                 className="button button--secondary button--lg"
-                                to="https://github.com/jbstrap/strux-framework">
+                                to="https://github.com/strux-php/strux-framework">
                                 View Source
                             </Link>
                         </div>

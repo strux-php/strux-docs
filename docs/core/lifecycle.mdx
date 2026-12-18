@@ -117,7 +117,7 @@ use Strux\Component\Http\Response;
 public function index(): Response
 {
     // Business logic...
-    return new Response(200, [], 'Hello World');
+    return new Response('Hello World', Response::HTTP_OK);
 }
 ```
 

@@ -38,7 +38,7 @@ export default function Community() {
                             <div className={styles.propIcon}>🐙</div>
                             <h3>GitHub Discussions</h3>
                             <p>Ask questions, propose new features, and share ideas on our GitHub Discussions board.</p>
-                            <Link className="button button--secondary" href="https://github.com/jbstrap/strux-framework/discussions">View Discussions</Link>
+                            <Link className="button button--secondary" href="https://github.com/strux-php/strux-framework/discussions">View Discussions</Link>
                         </div>
                     </div>
                 </div>

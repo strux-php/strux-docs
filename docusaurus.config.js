@@ -32,7 +32,7 @@ const config = {
             ({
                 docs: {
                     sidebarPath: require.resolve('./sidebars.js'),
-                    editUrl: 'https://github.com/jbstrap/strux-docs/tree/main/',
+                    editUrl: 'https://github.com/strux-php/strux-docs/tree/main/',
                     remarkPlugins: [
                         [require('remark-github-blockquote-alert').default, {}],
                     ],
@@ -84,7 +84,7 @@ const config = {
                         label: 'Support',
                     },
                     {
-                        href: 'https://github.com/jbstrap/strux-framework',
+                        href: 'https://github.com/strux-php/strux-framework',
                         label: 'GitHub',
                         position: 'right',
                     },
